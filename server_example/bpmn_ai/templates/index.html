@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>BPMN AI</title>
+
+
+    <!-- =========================================
+         BPMN JS
+    ========================================== -->
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css"
+    >
+
+
+    <!-- =========================================
+         OUR STYLES
+    ========================================== -->
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- =========================================
+         HEADER
+    ========================================== -->
+
+    <header class="header">
+
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                AI
+            </div>
+
+            <div class="brand-name">
+                BPMN AI
+            </div>
+
+        </div>
+
+
+        <div class="header-info">
+
+            <span class="header-label">
+                AI PROCESS GENERATOR
+            </span>
+
+            <span class="header-divider"></span>
+
+            <span class="header-subtitle">
+                Natural language → BPMN
+            </span>
+
+        </div>
+
+
+        <div class="header-status">
+
+            <span class="status-dot"></span>
+
+            <span>
+                SYSTEM READY
+            </span>
+
+        </div>
+
+
+    </header>
+
+
+
+    <!-- =========================================
+         MAIN
+    ========================================== -->
+
+    <main class="main">
+
+
+        <!-- =====================================
+             LEFT PANEL
+        ====================================== -->
+
+        <aside class="sidebar">
+
+            <div class="history-section">
+
+    <div class="section-heading">
+        <span>История</span>
+        <span class="section-count" id="historyCount">0</span>
+    </div>
+
+    <div class="history-list" id="historyList">
+        <div class="history-empty">
+            Здесь появятся ваши модели
+        </div>
+    </div>
+    <button
+    id="clearHistoryButton"
+    class="clear-history-button"
+>
+    Очистить историю
+</button>
+
+</div>
+            <!-- INTRO -->
+
+            <section class="intro">
+
+
+                <div class="section-label">
+                    / 01 — CREATE
+                </div>
+
+
+                <h1 class="sidebar-title">
+
+                    Опиши процесс.
+                    <span>Мы построим</span>
+                    BPMN.
+
+                </h1>
+
+
+                <p class="sidebar-description">
+
+                    Опиши бизнес-процесс обычным языком.
+                    Искусственный интеллект превратит его
+                    в готовую BPMN-модель.
+
+                </p>
+
+
+            </section>
+
+
+
+            <!-- DESCRIPTION -->
+
+            <section class="description-section">
+
+
+                <div class="field-header">
+
+                    <label
+                        for="description"
+                        class="field-title"
+                    >
+                        Описание процесса
+                    </label>
+
+                    <span class="field-number">
+                        01
+                    </span>
+
+                </div>
+
+
+                <textarea
+                    id="description"
+                    class="description"
+                    placeholder="Например: клиент оформляет заказ, система проверяет наличие товара..."
+                ></textarea>
+
+
+                <div class="textarea-hint">
+                    Опиши последовательность действий,
+                    условия и участников процесса.
+                </div>
+
+
+            </section>
+
+
+
+            <!-- GENERATION -->
+
+            <section class="generation-section">
+
+    <button
+        id="generateButton"
+        class="button generate-button"
+        type="button"
+    >
+        <span>
+            Сгенерировать BPMN
+        </span>
+
+        <span class="button-arrow">
+            ↗
+        </span>
+    </button>
+
+
+    <button
+        id="newModelButton"
+        class="button new-model-button"
+        type="button"
+    >
+        <span>
+            + Новая модель
+        </span>
+    </button>
+
+
+    <button
+        id="exampleButton"
+        class="button example-button"
+        type="button"
+    >
+        <span>
+            Загрузить пример
+        </span>
+
+        <span>
+            +
+        </span>
+    </button>
+
+</section>
+
+
+
+            <!-- =====================================
+                 EDITOR
+            ====================================== -->
+
+            <section class="tools-section">
+
+
+                <div class="section-heading">
+
+                    <span class="section-label">
+                        / 02 — EDIT
+                    </span>
+
+                    <span class="section-count">
+                        TOOLS
+                    </span>
+
+                </div>
+
+
+                <div class="tools">
+
+
+                    <button
+                        id="undo"
+                        class="tool-button"
+                    >
+                        <span>↶</span>
+                        Отменить
+                    </button>
+
+
+                    <button
+                        id="redo"
+                        class="tool-button"
+                    >
+                        <span>↷</span>
+                        Вернуть
+                    </button>
+
+
+                    <button
+                        id="deleteElement"
+                        class="tool-button"
+                    >
+                        <span>×</span>
+                        Удалить
+                    </button>
+
+
+                    <button
+    id="importBpmnButton"
+    class="tool-button import-button"
+    type="button"
+>
+    <span>↥</span>
+    Импорт BPMN
+</button>
+
+<input
+    type="file"
+    id="bpmnFileInput"
+    accept=".bpmn,.xml"
+    hidden
+/>
+<button
+    id="downloadBpmn"
+    class="tool-button"
+    type="button"
+>
+    <span>↓</span>
+    Скачать BPMN
+</button>
+
+
+
+                    <button
+                        id="checkBpmn"
+                        class="tool-button tool-button-accent"
+                    >
+                        <span>✓</span>
+                        Проверить BPMN
+                    </button>
+
+
+                    <button
+                        id="fixBpmn"
+                        class="tool-button tool-button-fix"
+                        disabled
+                    >
+                        <span>✦</span>
+                        Исправить автоматически
+                    </button>
+
+
+                </div>
+
+
+            </section>
+
+
+
+            <!-- =====================================
+                 ZOOM
+            ====================================== -->
+
+            <section class="zoom-section">
+
+
+                <div class="section-heading">
+
+                    <span class="section-label">
+                        / 03 — VIEW
+                    </span>
+
+                    <span class="section-count">
+                        ZOOM
+                    </span>
+
+                </div>
+
+
+                <div class="zoom-controls">
+
+
+                    <button
+                        id="zoomOut"
+                        class="zoom-control"
+                        title="Уменьшить"
+                    >
+                        −
+                    </button>
+
+
+                    <button
+                        id="zoomFit"
+                        class="zoom-control zoom-fit"
+                        title="Вписать в экран"
+                    >
+                        FIT
+                    </button>
+
+
+                    <button
+                        id="zoomIn"
+                        class="zoom-control"
+                        title="Увеличить"
+                    >
+                        +
+                    </button>
+
+
+                </div>
+
+
+            </section>
+
+
+
+            <!-- =====================================
+                 STATUS
+            ====================================== -->
+
+            <section class="status-card">
+
+
+                <div class="status-card-top">
+
+                    <span class="status-card-label">
+                        STATUS
+                    </span>
+
+                    <span class="status-live">
+                        LIVE
+                    </span>
+
+                </div>
+
+
+                <div
+                    id="status"
+                    class="status"
+                >
+                    Готово к генерации.
+                </div>
+
+
+            </section>
+
+
+
+            <!-- =====================================
+                 CHECK RESULT
+            ====================================== -->
+
+            <div
+                id="check-result"
+                class="check-result hidden"
+            ></div>
+
+
+        </aside>
+
+
+
+        <!-- =========================================
+             DIAGRAM WORKSPACE
+        ========================================== -->
+
+        <main class="diagram-panel">
+
+
+            <!-- DIAGRAM HEADER -->
+
+            <div class="diagram-header">
+
+
+                <div class="diagram-title-wrapper">
+
+
+                    <div class="section-label">
+                        / BPMN WORKSPACE
+                    </div>
+
+
+                    <div class="diagram-title-row">
+
+                        <h2>
+                            BPMN-модель
+                        </h2>
+
+
+                        <div class="model-badge">
+                            2.0
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- TOP ZOOM -->
+
+                <div class="zoom-buttons">
+
+
+                    <button
+                        id="zoomOut2"
+                        title="Уменьшить"
+                    >
+                        −
+                    </button>
+
+
+                    <button
+                        id="fit2"
+                        title="Вписать в экран"
+                    >
+                        ⛶
+                    </button>
+
+
+                    <button
+                        id="zoomIn2"
+                        title="Увеличить"
+                    >
+                        +
+                    </button>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- CANVAS -->
+
+            <div class="canvas-wrapper">
+
+
+                <div class="canvas-top-label">
+                    PROCESS DIAGRAM
+                </div>
+
+
+                <div
+                    id="canvas"
+                ></div>
+
+
+                <div class="canvas-corner">
+                    BPMN<br>
+                    EDITOR
+                </div>
+
+
+            </div>
+
+
+
+            <!-- FOOTER / HINT -->
+
+            <div class="diagram-footer">
+
+
+                <div class="hint-icon">
+                    i
+                </div>
+
+
+                <div class="hint">
+
+                    Перемещайте элементы, создавайте связи
+                    и редактируйте модель прямо на холсте.
+
+                </div>
+
+
+                <div class="footer-label">
+                    DRAG · CONNECT · EDIT
+                </div>
+
+
+            </div>
+
+
+        </main>
+
+
+    </main>
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="app-footer">
+
+
+        <span>
+            BPMN AI
+        </span>
+
+
+        <span>
+            INTELLIGENT PROCESS MODELING
+        </span>
+
+
+        <span>
+            2026
+        </span>
+
+
+    </footer>
+
+
+</div>
+
+
+
+<!-- =========================================
+     BPMN JS
+========================================== -->
+
+<script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.development.js"></script>
+
+
+<!-- =========================================
+     OUR JS
+========================================== -->
+
+<script
+    src="/static/app.js"
+></script>
+
+
+</body>
+
+</html>
