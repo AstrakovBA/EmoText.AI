@@ -17,6 +17,8 @@ services:
 
   backend:
     build: .
+    volumes:
+      - ./certs:/certs:ro
     env_file:
       - .env
     environment:

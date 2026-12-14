@@ -137,6 +137,7 @@ class GigaChatClient:
             scope=settings.gigachat_scope,
             model=settings.gigachat_model,
             timeout=settings.gigachat_timeout_seconds,
+            ca_bundle_file=settings.gigachat_ca_bundle,
             verify_ssl_certs=True,
         )
         response = client.chat(

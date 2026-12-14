@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 from pydantic import ValidationError
 
@@ -34,3 +36,31 @@ def test_emotion_colors_meet_wcag_aa_for_white_text_background() -> None:
         for emotion in EMOTIONS
     ]
     assert min(ratios) >= 4.5
+
+
+def test_gigachat_client_accepts_custom_ca_bundle_without_disabling_tls(monkeypatch) -> None:
+    captured = {}
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+        def chat(self, request):
+            message = SimpleNamespace(content="ok")
+            return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+    monkeypatch.setattr("app.llm.gigachat.GigaChat", FakeClient)
+    monkeypatch.setattr(
+        "app.llm.gigachat.settings",
+        SimpleNamespace(
+            gigachat_credentials="test-credentials",
+            gigachat_scope="test-scope",
+            gigachat_model="test-model",
+            gigachat_timeout_seconds=15,
+            gigachat_ca_bundle="/certs/gigachat-ca.pem",
+        ),
+    )
+
+    assert GigaChatClient._chat([]) == "ok"
+    assert captured["ca_bundle_file"] == "/certs/gigachat-ca.pem"
+    assert captured["verify_ssl_certs"] is True
