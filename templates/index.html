@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Emotext.AI — бережный анализ сообщений</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Emotext.AI — главная">
+        <span class="brand-mark" aria-hidden="true">e</span>
+        <span>Emotext<span class="brand-accent">.AI</span></span>
+      </a>
+      <p class="topbar-note">Понимай эмоции. Выбирай слова.</p>
+      <button class="history-open" id="historyOpen" type="button" aria-controls="historyDrawer" aria-expanded="false">
+        <span aria-hidden="true">◷</span> История
+      </button>
+    </header>
+
+    <main class="workspace">
+      <section class="compose-panel" aria-labelledby="composeTitle">
+        <div class="eyebrow">ВАШЕ СООБЩЕНИЕ</div>
+        <h1 id="composeTitle">Слова важны.<br><span>Начнём с понимания.</span></h1>
+        <p class="intro-copy">Вставьте сообщение — Emotext.AI бережно определит его эмоциональный тон и поможет подобрать формулировку.</p>
+
+        <form id="analyzeForm">
+          <label class="field-label" for="messageInput">Что вы хотите сказать?</label>
+          <textarea id="messageInput" name="text" maxlength="5000" placeholder="Напишите или вставьте сообщение..." required aria-describedby="inputHelp charCount"></textarea>
+          <div class="input-meta">
+            <span id="inputHelp">Текст анализируется конфиденциально.</span>
+            <span id="charCount">0 / 5000</span>
+          </div>
+          <button class="primary-button" id="analyzeButton" type="submit">
+            <span>Проанализировать</span><span aria-hidden="true">↗</span>
+          </button>
+        </form>
+
+        <p class="privacy-note"><span aria-hidden="true">✦</span> Анализ — это подсказка, а не диагноз.</p>
+      </section>
+
+      <section class="result-panel" aria-labelledby="resultHeading" aria-live="polite">
+        <div class="result-topline">
+          <div>
+            <div class="eyebrow">АНАЛИЗ СООБЩЕНИЯ</div>
+            <h2 id="resultHeading">Ваш результат</h2>
+          </div>
+          <span class="result-index" aria-hidden="true">01</span>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-art" aria-hidden="true"><span>✳</span><i></i><b></b></div>
+          <h3>Здесь появится ваш анализ</h3>
+          <p>Отправьте сообщение, чтобы увидеть его эмоциональный оттенок и получить ответ.</p>
+        </div>
+
+        <div class="result-content hidden" id="resultContent">
+          <div class="emotion-card" id="emotionCard">
+            <div class="emotion-symbol" id="emotionSymbol" aria-hidden="true">✦</div>
+            <div class="emotion-main">
+              <span class="card-label">ОСНОВНАЯ ЭМОЦИЯ</span>
+              <strong id="emotionLabel">—</strong>
+              <span id="emotionRationale"></span>
+            </div>
+            <div class="emotion-metrics">
+              <div><span>Интенсивность</span><strong id="intensityValue">—</strong></div>
+              <div><span>Уверенность</span><strong id="confidenceValue">—</strong></div>
+            </div>
+          </div>
+
+          <article class="response-card">
+            <div class="card-heading"><span class="sparkle" aria-hidden="true">✳</span><h3>Ответ Emotext</h3></div>
+            <p id="assistantResponse"></p>
+          </article>
+
+          <section class="reformulation-section" aria-labelledby="reformulationHeading">
+            <div class="reformulation-heading">
+              <div>
+                <div class="eyebrow">СЛЕДУЮЩИЙ ШАГ</div>
+                <h3 id="reformulationHeading">Подобрать формулировку</h3>
+              </div>
+              <button class="secondary-button" id="reformulateButton" type="button">Переформулировать <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="reformulation-result hidden" id="reformulationResult">
+              <textarea id="reformulationText" readonly aria-label="Переформулированное сообщение"></textarea>
+              <button class="copy-button" id="copyButton" type="button" aria-label="Копировать текст" title="Копировать текст">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <div class="notice hidden" id="notice" role="status"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Emotext.AI</span>
+      <span>Слова с заботой о смысле и чувствах.</span>
+    </footer>
+  </div>
+
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="history-drawer" id="historyDrawer" aria-label="История сообщений" aria-hidden="true">
+    <div class="drawer-header">
+      <div><div class="eyebrow">ВАШИ ЗАПРОСЫ</div><h2>История</h2></div>
+      <button class="icon-button" id="historyClose" type="button" aria-label="Закрыть историю">×</button>
+    </div>
+    <div class="history-list" id="historyList"><p class="history-empty">Здесь появятся ваши анализы.</p></div>
+    <div class="history-pagination">
+      <button class="page-button" id="historyPrev" type="button" aria-label="Предыдущая страница">←</button>
+      <span id="historyPageLabel">1</span>
+      <button class="page-button" id="historyNext" type="button" aria-label="Следующая страница">→</button>
+    </div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
